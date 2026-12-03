@@ -1,45 +1,51 @@
-# FitTrack Workout Logger
+# FitTrack
 
-FitTrack is a local JavaFX desktop app for recording strength-training workouts in kilograms. It stores exercises, reusable templates, and completed sessions in SQLite.
+FitTrack is a JavaFX desktop app for logging strength-training workouts and tracking progress. It stores workout data locally in SQLite and works offline.
+
+**Java 21 · JavaFX · SQLite/JDBC · Maven · JUnit 5**
+
+[**Download for Apple Silicon Macs**](https://github.com/kieshaaaa/fittrack/releases/latest) · [Run from source](#run-from-source) · [Architecture](#architecture)
+
+![FitTrack Progress showing bench-press volume and the repetition record](screenshots/05-progress.png)
+
+## Features
+
+- Log dated workouts with exercises, weights, and repetitions for each set.
+- Start a workout from a reusable routine, then adjust the sets and weights before saving.
+- Filter workout history by date or exercise, inspect individual sets, and edit or delete sessions.
+- Track daily training volume, maximum weight, repetition records by weight, and weekly workout counts.
+
+[Dashboard](screenshots/01-dashboard.png) · [Workout editor](screenshots/02-workout-entry.png) · [History](screenshots/03-saved-history.png) · [Maximum-weight chart](screenshots/06-maximum-weight.png)
 
 ## Install on an Apple Silicon Mac
 
-Download the Apple Silicon ZIP from [GitHub Releases](https://github.com/kieshaaaa/fittrack/releases/latest), unzip it, and drag **FitTrack** into **Applications**. The app includes Java 21 and JavaFX. Apple has not notarized this release, so macOS may show a first-launch warning. See [Apple’s first-launch instructions](https://support.apple.com/en-us/102445).
+Download the ZIP from [GitHub Releases](https://github.com/kieshaaaa/fittrack/releases/latest), unzip it, and move **FitTrack.app** into **Applications**. The release bundles Java 21 and JavaFX. It is not Apple-notarized, so macOS may display a first-launch warning. [Apple’s guidance](https://support.apple.com/en-us/102445)
 
-The installed app stores workouts in `~/Library/Application Support/FitTrack/fittrack.db`. To bring over history from a source checkout, quit FitTrack and copy your project’s `fittrack.db` into that folder. Back up any existing database there before replacing it.
+The installed app stores workouts in `~/Library/Application Support/FitTrack/fittrack.db`. To move history from a source checkout, close the app, back up any existing database in that folder, and copy the checkout’s `fittrack.db` there.
 
 ## Run from source
 
-Install a JDK (21 or newer) and Maven 3.9, then run these commands from the project directory.
+With JDK 21 and Maven 3.9 or later installed, run:
 
 ```sh
-mvn test
+git clone https://github.com/kieshaaaa/fittrack.git
+cd fittrack
 mvn javafx:run
 ```
 
-On first launch the app creates `fittrack.db` in the working directory. Keep that file to retain your history between launches.
+The source launch uses a SQLite database in the working directory. To try a workout, add an exercise under **Exercises**, then use **Log Workout** to enter and save its sets. Check **History** for the saved session and **Progress** for the exercise totals.
 
-## Use the app
+## Architecture
 
-1. Open **Exercises** and add an exercise such as Bench press.
-2. Open **Log Workout**, choose a date and exercise, and enter the weight and repetitions for each set. Use **Add exercise** and **Add set** to build the session, then save.
-3. Open **History** to filter by date or exercise, inspect sets, or edit or delete a session.
-4. Open **Templates** to save a reusable routine. Starting from a template fills in the exercise order, set counts, and repetitions for the new draft. Enter the weights you actually used before saving.
-5. Open **Progress** to see daily volume, maximum recorded weight, and the repetition record at a selected weight. Dashboard and Progress display workout counts for Monday through Sunday.
+```text
+JavaFX / FXML → Controllers → Services → JDBC repositories → SQLite
+```
 
-Daily volume sums weight × repetitions across matching sets, including multiple sessions on the same date. The progress view compares the latest date with the previous recorded date for the selected exercise.
+- [Controllers and editors](src/main/java/com/fittrack/controller) convert form input into model records and display history and charts.
+- [Services](src/main/java/com/fittrack/service) validate workout data, build drafts from templates, and calculate progress. For example, three sets of ten at 20 kg produce 600 kg of daily training volume.
+- [Repositories](src/main/java/com/fittrack/repository) use prepared statements and reconstruct ordered sessions from query results. Each workout save groups the session, exercises, and sets in one transaction. A failed edit rolls back to the previous saved version.
+- The [SQLite schema](src/main/resources/com/fittrack/schema.sql) uses foreign keys and constraints to preserve relationships and ordering. Completed sessions are stored independently of reusable templates.
 
-## Verification
+## Tests
 
-The JUnit suite checks input validation, date and exercise filters, persistence across database reopen, session edits and deletion, transaction rollback, template independence, and progress calculations. Template entries support up to 1,000 planned sets per exercise.
-
-The following screenshots come from a desktop run with two sample bench-press sessions.
-
-| Screen | Action demonstrated |
-| --- | --- |
-| [Dashboard](screenshots/01-dashboard.png) | View the week’s date range, session count, and latest workout. |
-| [Workout entry](screenshots/02-workout-entry.png) | Enter three sets of ten repetitions at 20 kg. |
-| [Saved history](screenshots/03-saved-history.png) | Save a second workout and inspect its sets in History. |
-| [Reopened session](screenshots/04-reopened-session.png) | Restart the app and select the first workout to verify its saved details. |
-| [Volume and records](screenshots/05-progress.png) | Compare daily volumes of 600 kg and 675 kg and view the repetition record. |
-| [Maximum-weight chart](screenshots/06-maximum-weight.png) | Compare the highest recorded weight on each date. |
+Run `mvn test`. The [five JUnit tests](src/test/java/com/fittrack/FitTrackTest.java) use temporary SQLite databases and verify validation, persistence after reopening, filtering and editing, rollback, template independence, and progress calculations.

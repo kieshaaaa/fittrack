@@ -1,2 +1,4 @@
 /target/
 /fittrack.db*
+
+.DS_Store
