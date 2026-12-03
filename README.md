@@ -2,7 +2,13 @@
 
 FitTrack is a local JavaFX desktop app for recording strength-training workouts in kilograms. It stores exercises, reusable templates, and completed sessions in SQLite.
 
-## Run
+## Install on an Apple Silicon Mac
+
+Download the disk image from [GitHub Releases](https://github.com/kieshaaaa/fittrack/releases/latest), open it, and drag **FitTrack** into **Applications**. The app includes Java 21 and JavaFX. Apple has not notarized this release, so macOS may show a first-launch warning. See [Apple’s first-launch instructions](https://support.apple.com/en-us/102445).
+
+The installed app stores workouts in `~/Library/Application Support/FitTrack/fittrack.db`. To bring over history from a source checkout, quit FitTrack and copy your project’s `fittrack.db` into that folder. Back up any existing database there before replacing it.
+
+## Run from source
 
 Install a JDK (21 or newer) and Maven 3.9, then run these commands from the project directory.
 
