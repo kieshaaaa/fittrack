@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<BorderPane xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.fittrack.controller.MainController"
+            prefWidth="1080" prefHeight="740" stylesheets="@fittrack.css">
+    <left>
+        <VBox fx:id="sidebar" styleClass="sidebar" spacing="8" prefWidth="190">
+            <Label text="FitTrack" styleClass="brand"/>
+            <Button text="Dashboard" onAction="#showDashboard"/>
+            <Button text="Log Workout" onAction="#showWorkout"/>
+            <Button text="Exercises" onAction="#showExercises"/>
+            <Button text="Templates" onAction="#showTemplates"/>
+            <Button text="History" onAction="#showHistory"/>
+            <Button text="Progress" onAction="#showProgress"/>
+        </VBox>
+    </left>
+    <center>
+        <ScrollPane fx:id="scroll" fitToWidth="true" fitToHeight="true">
+            <content><VBox fx:id="content" styleClass="content" spacing="16"/></content>
+        </ScrollPane>
+    </center>
+    <bottom><Label fx:id="status" styleClass="status" wrapText="true" maxWidth="Infinity"/></bottom>
+</BorderPane>
